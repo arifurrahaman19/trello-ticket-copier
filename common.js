@@ -23,18 +23,53 @@ async function fetchLists(boardId) {
   return { lists: await response.json() };
 }
 
-// Cards and comments are fetched in bulk to stay within Trello's rate limit.
+// Pass a listId to fetch just that list. For a whole board, cards and comments
+// are fetched in bulk to stay within Trello's rate limit.
 async function fetchBoard(boardId, listId) {
-  const get = async (path) => {
-    const response = await fetch(`/1/boards/${boardId}${path}`);
+  const request = async (url) => {
+    const response = await fetch(`/1${url}`);
     if (!response.ok) throw new Error(`Trello returned ${response.status}`);
     return response.json();
   };
+  const get = (path) => request(`/boards/${boardId}${path}`);
+  const cardQuery = 'fields=name,desc,idShort,url,due,labels,idList,pos,badges&members=true&checklists=all&attachments=true';
+
+  // Comments are requested only for cards that have some, ten per batch call.
+  const fetchList = async () => {
+    const [list, listCards] = await Promise.all([
+      request(`/lists/${listId}?fields=name&board=true&board_fields=name`),
+      request(`/lists/${listId}/cards?${cardQuery}`),
+    ]);
+    const commented = listCards.filter((card) => card.badges.comments > 0);
+    const batches = [];
+    for (let i = 0; i < commented.length; i += 10) batches.push(commented.slice(i, i + 10));
+
+    const comments = new Map();
+    // Five batches at a time, to go easy on the rate limit.
+    for (let i = 0; i < batches.length; i += 5) {
+      await Promise.all(batches.slice(i, i + 5).map(async (batch) => {
+        const urls = batch.map((card) => encodeURIComponent(`/cards/${card.id}/actions?filter=commentCard&limit=1000`));
+        const results = await request(`/batch?urls=${urls.join(',')}`);
+        results.forEach((result, index) => {
+          if (!result['200']) throw new Error('Trello did not return all comments');
+          comments.set(batch[index].id, result['200']);
+        });
+      }));
+    }
+
+    const cards = listCards
+      .sort((a, b) => a.pos - b.pos)
+      .map((card) => ({ ...card, list, actions: comments.get(card.id) ?? [] }));
+    return { board: list.board.name, list: list.name, cards };
+  };
+
   try {
+    if (listId) return await fetchList();
+
     const [board, lists, allCards] = await Promise.all([
       get('?fields=name'),
       get('/lists?fields=name,pos'),
-      get('/cards?fields=name,desc,idShort,url,due,labels,idList,pos&members=true&checklists=all&attachments=true'),
+      get(`/cards?${cardQuery}`),
     ]);
 
     const comments = new Map();
@@ -52,11 +87,11 @@ async function fetchBoard(boardId, listId) {
 
     const listById = new Map(lists.map((list) => [list.id, list]));
     const cards = allCards
-      .filter((card) => listById.has(card.idList) && (!listId || card.idList === listId))
+      .filter((card) => listById.has(card.idList))
       .sort((a, b) => listById.get(a.idList).pos - listById.get(b.idList).pos || a.pos - b.pos)
       .map((card) => ({ ...card, list: listById.get(card.idList), actions: comments.get(card.id) ?? [] }));
 
-    return { board: board.name, list: listById.get(listId)?.name, cards };
+    return { board: board.name, cards };
   } catch (error) {
     return { error: error.message };
   }
