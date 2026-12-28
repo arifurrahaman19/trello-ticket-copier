@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff; --surface: #f4f5f7; --border: #dfe1e6; --text: #172b4d; --muted: #6b778c;
+      --accent: #0c66e4; --accent-hover: #0055cc; --ok: #1f845a; --error: #c9372c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1d2125; --surface: #282e33; --border: #3c454d; --text: #dee4ea; --muted: #9fadbc;
+        --accent: #579dff; --accent-hover: #85b8ff; --ok: #4bce97; --error: #f87168;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { width: 280px; margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, sans-serif; }
+    header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .logo { width: 32px; height: 32px; flex: none; }
+    h1 { margin: 0; font-size: 14px; }
+    #context { margin: 0; color: var(--muted); font-size: 12px; }
+    main { padding: 14px 16px 12px; }
+    label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    select { width: 100%; margin-bottom: 12px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+    .check { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--text); font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: 0; cursor: pointer; }
+    .check input { margin: 0; accent-color: var(--accent); }
+    [hidden] { display: none !important; }
+    button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-bottom: 8px; padding: 10px; border: 1px solid var(--accent); border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
+    #json { background: var(--accent); color: var(--bg); }
+    #json:hover:enabled { background: var(--accent-hover); border-color: var(--accent-hover); }
+    #markdown { background: transparent; color: var(--accent); border-color: var(--border); }
+    #markdown:hover:enabled { background: var(--surface); border-color: var(--accent); }
+    button:disabled, select:disabled { opacity: .5; cursor: default; }
+    select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    #status { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 20px; margin-top: 2px; color: var(--muted); text-align: center; }
+    #status[data-state="ok"] { color: var(--ok); font-weight: 600; }
+    #status[data-state="error"] { color: var(--error); }
+    #status[data-state="busy"]::before { content: ''; width: 12px; height: 12px; flex: none; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <header>
+    <img class="logo" src="icons/icon128.png" alt="">
+    <div>
+      <h1>Trello Ticket Copier</h1>
+      <p id="context">Checking this tab...</p>
+    </div>
+  </header>
+  <main>
+    <div id="picker" hidden>
+      <label for="scope">What to copy</label>
+      <select id="scope"></select>
+    </div>
+    <label id="filter" class="check" hidden>
+      <input type="checkbox" id="filtered" checked>
+      <span id="filter-text"></span>
+    </label>
+    <button id="json">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4c-3 0-1 8-5 8 4 0 2 8 5 8M16 4c3 0 1 8 5 8-4 0-2 8-5 8"/></svg>
+      Copy JSON
+    </button>
+    <button id="markdown">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17V7l5 6 5-6v10M18 7v10m-3-3 3 3 3-3"/></svg>
+      Copy Markdown
+    </button>
+    <div id="status" role="status"></div>
+  </main>
+  <script src="common.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
