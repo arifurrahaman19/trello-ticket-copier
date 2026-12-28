@@ -106,11 +106,9 @@ function openMenu(button, listId) {
       });
     }
   }
-  // Keep the open card from treating a click on the menu as a click outside it.
-  for (const type of ['pointerdown', 'mousedown', 'click']) {
-    menu.addEventListener(type, (event) => event.stopPropagation());
-  }
-  document.body.appendChild(menu);
+  // Trello closes an open card on any press outside its dialog, so the card's
+  // menu has to live inside the dialog.
+  (button.closest('[role="dialog"]') ?? document.body).appendChild(menu);
   const rect = button.getBoundingClientRect();
   menu.style.top = `${rect.bottom + 4}px`;
   menu.style.left = `${Math.min(rect.left, window.innerWidth - menu.offsetWidth - 8)}px`;
