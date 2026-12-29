@@ -9,6 +9,10 @@
 .ttc-board { align-self: center; margin: 0 4px; color: var(--dynamic-text, inherit); }
 .ttc-card-title { display: flex; align-items: flex-start; gap: 4px; }
 .ttc-card-title > :first-child { flex: 1; min-width: 0; }
+/* The 2px offset lines it up with the list name. */
+.ttc-button.ttc-header { position: relative; top: 2px; width: 32px; height: 32px; border-radius: 50%; background-color: var(--ttc-bg); opacity: 1; }
+.ttc-button.ttc-header:hover:enabled { background-image: linear-gradient(rgba(127, 127, 127, .25), rgba(127, 127, 127, .25)); }
+.ttc-button.ttc-header:disabled { opacity: .5; }
 .ttc-menu { position: fixed; z-index: 100000; pointer-events: auto; min-width: 160px; padding: 6px; border: 1px solid #dfe1e6; border-radius: 8px; background: #fff; box-shadow: 0 8px 24px rgba(9, 30, 66, .25); }
 .ttc-item { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: #172b4d; font: 14px system-ui, sans-serif; text-align: left; cursor: pointer; }
 .ttc-item:hover:enabled { background: #f1f2f4; }

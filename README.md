@@ -29,7 +29,8 @@ Works in Chrome, Edge and Brave.
 
 - **Board:** click the copy icon beside the board title.
 - **List:** click the copy icon beside the list title.
-- **Card:** open the card and click the copy icon beside its title.
+- **Card:** open the card and click the copy icon beside the list name,
+  at the top left.
 
 Then choose **Copy JSON** or **Copy Markdown**.
 

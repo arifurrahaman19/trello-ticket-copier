@@ -166,12 +166,28 @@ function addButtons() {
     header.insertBefore(copyButton(list.dataset.cardDropListId, 'Copy all tickets in this list'), collapse);
   }
   const cardTitle = document.querySelector('[data-testid="card-back-title-input"]');
-  if (cardTitle && !cardTitle.parentElement.querySelector(':scope > .ttc-card')) {
-    const button = copyButton(null, 'Copy this ticket info');
+  if (!cardTitle) return;
+  const dialog = cardTitle.closest('[role="dialog"]') ?? document;
+  let button = dialog.querySelector('.ttc-card');
+  if (!button) {
+    button = copyButton(null, 'Copy this ticket info');
     button.classList.add('ttc-card');
     cardTitle.parentElement.classList.add('ttc-card-title');
     cardTitle.after(button);
   }
+  // Move it right of the list name in the header. The header can be drawn after
+  // the title, so this is checked on every redraw.
+  const actions = dialog.querySelector('[data-testid="card-back-actions-button"]');
+  const listName = actions?.closest('header')?.querySelector('span > button');
+  if (!listName) return;
+  if (listName.parentElement.nextElementSibling !== button) {
+    button.classList.add('ttc-header');
+    listName.parentElement.after(button);
+  }
+  // Same colours as Trello's own header buttons, so it stays visible on a cover.
+  const { backgroundColor, color } = getComputedStyle(actions);
+  button.style.setProperty('--ttc-bg', backgroundColor);
+  button.style.color = color;
 }
 
 let scheduled = false;
