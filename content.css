@@ -1,5 +1,10 @@
 .ttc-button { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; opacity: .7; }
-.ttc-button:hover { opacity: 1; background: rgba(127, 127, 127, .25); }
+.ttc-button:hover:enabled { opacity: 1; background: rgba(127, 127, 127, .25); }
+.ttc-button:disabled { opacity: .3; cursor: default; }
+.ttc-button.ttc-loading { opacity: .7; cursor: progress; }
+.ttc-loading svg { display: none; }
+.ttc-loading::after { content: ''; width: 12px; height: 12px; border: 2px solid rgba(127, 127, 127, .35); border-top-color: currentColor; border-radius: 50%; animation: ttc-spin .7s linear infinite; }
+@keyframes ttc-spin { to { transform: rotate(360deg); } }
 .ttc-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ttc-board { align-self: center; margin: 0 4px; color: var(--dynamic-text, inherit); }
 .ttc-card-title { display: flex; align-items: flex-start; gap: 4px; }

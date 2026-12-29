@@ -3,6 +3,7 @@ const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" widt
 
 let menu;
 let busy = false;
+let loggedOut; // undefined until the first check finishes
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -114,11 +115,29 @@ function openMenu(button, listId) {
   menu.style.left = `${Math.min(rect.left, window.innerWidth - menu.offsetWidth - 8)}px`;
 }
 
+function showLoginState(button) {
+  const checking = loggedOut === undefined;
+  button.classList.toggle('ttc-loading', checking);
+  button.disabled = checking || loggedOut;
+  if (checking) button.title = 'Checking Trello login...';
+  else button.title = loggedOut ? 'Log in to Trello to copy' : button.getAttribute('aria-label');
+}
+
+async function checkLogin() {
+  try {
+    loggedOut = !(await fetchLogin()).loggedIn;
+  } catch {
+    loggedOut ??= false; // offline: don't leave the icons loading
+  }
+  if (loggedOut) closeMenu();
+  document.querySelectorAll('.ttc-button').forEach(showLoginState);
+}
+
 function copyButton(listId, label) {
   const button = element('button', 'ttc-button');
   button.type = 'button';
-  button.title = label;
   button.setAttribute('aria-label', label);
+  showLoginState(button);
   button.innerHTML = ICON;
   // Keep Trello from starting a list drag or opening the title editor.
   for (const type of ['pointerdown', 'mousedown']) {
@@ -165,6 +184,9 @@ new MutationObserver(() => {
   }, 200);
 }).observe(document.body, { childList: true, subtree: true });
 addButtons();
+checkLogin();
+// The session can end or start in another tab.
+window.addEventListener('focus', checkLogin);
 
 document.addEventListener('click', (event) => {
   if (menu && !menu.contains(event.target)) closeMenu();

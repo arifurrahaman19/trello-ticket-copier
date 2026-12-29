@@ -16,6 +16,13 @@ async function fetchCard(cardId) {
   return { card: await response.json() };
 }
 
+// Trello answers 400 or 401 for "me" without a login. Other failures are not
+// treated as logged out. Also injected into the tab, so it must be self-contained.
+async function fetchLogin() {
+  const response = await fetch('/1/members/me?fields=id');
+  return { loggedIn: response.status !== 400 && response.status !== 401 };
+}
+
 // Also injected into the tab, so it must be self-contained too.
 async function fetchLists(boardId) {
   const response = await fetch(`/1/boards/${boardId}/lists?fields=name,pos`);
